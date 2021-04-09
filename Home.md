@@ -47,59 +47,23 @@ tests wheter x is a strictly increasing function, so x[k+1]>x[k] for every k ∈
 
 ## Plotting of SamplePath objects.
 
-Depending on your taste, you might use either PyPlot of Gadfly (or any other Julia plotting package). In the description below, X is a SamplePath object. 
+In the description below, X is a SamplePath object. 
 
-### PyPlot
-If you use PyPlot, type 
 ```julia
-using PyPlot
-plot(X.timeinterval, X.samplevalues)
-```
-or define a plot method for SamplePath objects:
-```julia
-import PyPlot.plot
-plot(X::SamplePath)=plot(X.timeinterval, X.samplevalues)
-```
-and then you can use 
-```julia
-plot(X)
-```
-
-### Gadfly
-If you use Gadfly, type 
-```julia
-using Gadfly
-plot(x=X.timeinterval, y=X.samplevalues, Geom.line)
-```
-or define a plot method for SamplePath objects:
-```julia
-import Gadfly.plot
-plot(X::SamplePath)=plot(x=X.timeinterval, y=X.samplevalues, Geom.line)
-```
-and then you can use 
-```julia
-plot(X)
+using Plots
+plot()
+plot(X.timeinterval, X.samplevalues, show=true)
 ```
 
 ## Example
 
 The following plots the function sin(2πx) on [0,1] using SamplePath:
-### (with PyPlot)
 ```julia
-using BayesianNonparametricStatistics, PyPlot
-clf()
+using BayesianNonparametricStatistics, Plots
 timeinterval = 0.0:0.001:1.0
 values = map(x->sinpi(2x), timeinterval)
 X = SamplePath(timeinterval, values)
 plot(X.timeinterval, X.samplevalues)
-```
-### (with Gadfly)
-```julia
-using BayesianNonparametricStatistics, Gadfly
-timeinterval = 0.0:0.01:1.0
-values = map(x->sinpi(2x), timeinterval)
-X = SamplePath(timeinterval, values)
-plot(x=X.timeinterval, y=X.samplevalues, Geom.line)
 ```
 
 # Statistical models: AbstractModel and SDEModel.
@@ -140,22 +104,12 @@ The base function Base.rand is extended to SDE objects and generates a SamplePat
 ## Example 
 
 The following plots a solution to dX_t=sin(2πX_t)dt+dW_t on the time interval [0,10]:
-### (using PyPlot)
 ```julia
-using BayesianNonparametricStatistics, PyPlot
-clf()
+using BayesianNonparametricStatistics, Plots
 model = SDEModel(1.0, 0.0, 10.0, 0.01)
 sde = SDE(x->sinpi(2x), model)
 X = rand(sde)
 plot(X.timeinterval, X.samplevalues)
-```
-### (using Gadfly)
-```julia
-using BayesianNonparametricStatistics, Gadfly
-model = SDEModel(1.0, 0.0, 10.0, 0.01)
-sde = SDE(x->sinpi(2x), model)
-X = rand(sde)
-plot(x=X.timeinterval, y=X.samplevalues, Geom.line)
 ```
 
 ## AbstractSDE
@@ -243,7 +197,7 @@ The basis and the length of the distribution need to be the same. The coefficien
 ## Example 
 
 ```julia
-using BayesianNonparametricStatistics
+using BayesianNonparametricStatistics, LinearAlgebra
 distribution = GaussianVector(diagm([k^(-1.0) for k in 1.0:10.0]))
 Π = GaussianProcess([fourier(k) for k in 1:10], distribution)
 f = rand(Π)
@@ -260,13 +214,13 @@ samples a random function from Π. The type of f is a subtype of Function. In th
 Thus 
 
 ```julia
-using PyPlot
-clf()
+using Plots
+plot()
 x = 0.0:0.01:1.0
 for k in 1:5
   f = rand(Π)
   y = f.(x)
-  plot(x,y)
+  plot!(x,y,show=true)
 end 
 ```
 
@@ -305,13 +259,13 @@ returns a function which implements the Faber-Schauder function ψ_{j,k} with in
 For instance 
 
 ```julia
-using BayesianNonparametricStatistics, PyPlot
-clf() 
+using BayesianNonparametricStatistics, Plots
 j=3
 x=0.0:0.001:1.0
+plot()
 for k in 1:2^j
     y = faberschauder(j,k).(x)
-    plot(x,y)
+    plot!(x,y, show=true)
 end
 ```
 
@@ -403,8 +357,7 @@ Throws an error when the length of vectoroffunctions and vectorofscalars is not 
 _f = rand(postΠ)_ will draw a random function from the posterior. For example 
 
 ```julia
-using PyPlot 
-clf()
+using Plots 
 x = 0.0:0.001:1.0
 y = f.(x)
 plot(x,y)
@@ -416,8 +369,7 @@ will plot _f_.
 The following code generates data _X_ from the SDE dX_t=sin(2πX_t)dt+dW_t, then calculates the posterior, which is stored again as a Gaussian process, and then five draws from the posterior are drawn.
 
 ```julia
-using BayesianNonparametricStatistics, PyPlot
-clf()
+using BayesianNonparametricStatistics, Plots
 model = SDEModel(1.0, 0.0, 10000.0, 0.01)
 sde = SDE(x->sinpi(2*x), model)
 X = rand(sde)
@@ -425,9 +377,10 @@ X = rand(sde)
 model = SDEModel(1.0, 0.0, 10.0, 0.01)
 postΠ = calculateposterior(Π, X, model)
 x=0.0:0.01:1.0
+plot()
 for k in 1:5
     f = rand(postΠ)
-    plot(x, f.(x))
+    plot!(x, f.(x),show=true)
 end
 ```
 
@@ -436,8 +389,7 @@ end
 The following code generates data _X_ from the SDE dX_t=sin(2πX_t)dt+dW_t, then calculates the posterior, which is stored again as a GaussianProcess object, and then five draws from the posterior as drawn.
 
 ```julia
-using BayesianNonparametricStatistics, PyPlot
-clf()
+using BayesianNonparametricStatistics, Plots, SparseArrays
 model = SDEModel(1.0, 0.0, 10000.0, 0.1)
 sde = SDE(x->sinpi(2*x), model)
 X = rand(sde)
@@ -445,9 +397,10 @@ distribution = GaussianVector(sparse(Diagonal([k^(-1.0) for k in 1.0:50.0])))
 Π = GaussianProcess([fourier(k) for k in 1:50], distribution)
 postΠ = calculateposterior(Π, X, model)
 x=0.0:0.01:1.0
+plot()
 for k in 1:10
     f = rand(postΠ)
-    plot(x, f.(x))
+    plot!(x, f.(x),show=true)
 end
 ```
 
