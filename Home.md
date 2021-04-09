@@ -83,7 +83,7 @@ struct SDEModel{T} <: AbstractModel where T<:Union{Float64, <:Function}
 end
 ```
 
-It is a model for all diffusions X={X_t:t∈[0,endtime]} discretised with precision Δ, satisfying the SDE dX_t=b(X_t)dt+σ(X_t)dW_t, with beginvalue X_0=beginvalue, where σ is assumed to be known and might be a (mathematically speaking) a nonconstant function, which is implemented here as a subtype of Function (taking a Float64 and returning a Float64), or a constant, which is most efficiently implemented as a Float64 primitive type. σ is assumed to be time-independent and the laws of X, for the different b under consideration, are assumed to be equivalent. 
+It is a model for all diffusions X={X_t:t∈[0,endtime]} discretised with precision Δ, satisfying the SDE `dX_t=b(X_t)dt+σ(X_t)dW_t`, with beginvalue X_0=beginvalue, where σ is assumed to be known and might be a (mathematically speaking) a nonconstant function, which is implemented here as a subtype of Function (taking a Float64 and returning a Float64), or a constant, which is most efficiently implemented as a Float64 primitive type. σ is assumed to be time-independent and the laws of X, for the different b under consideration, are assumed to be equivalent. 
 
 # Sampling from a stochastic differential equation (SDE). 
 
