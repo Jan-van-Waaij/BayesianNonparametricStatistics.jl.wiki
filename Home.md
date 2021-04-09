@@ -51,8 +51,7 @@ In the description below, X is a SamplePath object.
 
 ```julia
 using Plots
-plot()
-plot(X.timeinterval, X.samplevalues, show=true)
+plot(X.timeinterval, X.samplevalues)
 ```
 
 ## Example
