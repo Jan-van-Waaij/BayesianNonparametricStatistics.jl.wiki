@@ -2,7 +2,7 @@ BayesianNonparametricStatistics.jl unofficial Julia package wiki!
 
 The BayesianNonparametricStatistics package provides functions to model SDE's and to sample from them. Methods are provided to sample from the posterior, or to calculate the posterior mean.
 
-BayesianNonparametricStatistics works with Julia 0.6 and Julia 0.7. The right version of the software is automatically installed. The version for Julia 0.6 requires no other package, the version for Julia 0.7 requires StatsBase, LinearAlgebra and SparseArrays to be installed. 
+BayesianNonparametricStatistics works with Julia 0.6 and Julia 0.7. The right version of the software is automatically installed. The version for Julia 0.6 requires no other package, the version for Julia 0.7 and higher requires StatsBase, LinearAlgebra and SparseArrays to be installed. 
 
 # AbstractSamplePath
 
