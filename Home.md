@@ -388,7 +388,7 @@ end
 The following code generates data _X_ from the SDE dX_t=sin(2πX_t)dt+dW_t, then calculates the posterior, which is stored again as a GaussianProcess object, and then five draws from the posterior as drawn.
 
 ```julia
-using BayesianNonparametricStatistics, Plots, SparseArrays
+using BayesianNonparametricStatistics, Plots, LinearAlgebra, SparseArrays
 model = SDEModel(1.0, 0.0, 10000.0, 0.1)
 sde = SDE(x->sinpi(2*x), model)
 X = rand(sde)
