@@ -1,4 +1,4 @@
-BayesianNonparametricStatistics.jl unofficial Julia package wiki!
+BayesianNonparametricStatistics.jl Julia package wiki!
 
 The BayesianNonparametricStatistics package provides functions to model SDE's and to sample from them. Methods are provided to sample from the posterior or to calculate the posterior mean.
 
@@ -6,7 +6,7 @@ BayesianNonparametricStatistics works with Julia 0.6 and Julia 0.7. The right ve
 
 # AbstractSamplePath
 
-An abstract type. Has supertype Any and, so far, only SamplePath as a subtype. The user might define its own AbstractSamplePath subtypes.
+An abstract type. Has supertype Any and, so far, only SamplePath as a subtype. The user might define his or her own AbstractSamplePath subtypes.
 
 # Sample paths. 
 
@@ -19,10 +19,34 @@ struct SamplePath{S, T} <: AbstractSamplePath where {
   samplevalues::T
 end
 ``` 
-timeinterval needs to be increasing. Use a range object for timeinterval whenever possible!
-
+timeinterval needs to be increasing. Use a range object for timeinterval whenever possible! In Julia 1.X, SamplePath is an [iterator](https://docs.julialang.org/en/v1/manual/interfaces/#man-interface-iteration), which iterates through the sample values. Examples:
+```julia
+X = SamplePath(0.0:0.1:2, sinpi)
+sum(X)
+```
+or
+```julia
+X = SamplePath(0.0:0.1:2, sinpi)
+for value in X
+    println(value)
+end
+```
+minimum, maximum, extrema, begin and end also work:
+```julia
+X = SamplePath(0.0:0.1:2, identity)
+println(minimum(X))
+println(maximum(X))
+println(extrema(X))
+println(X[begin])
+println(X[end])
+```
+Reverse iteration is possible with Iterators.Reverse:
+```julia
+X = SamplePath(0.0:0.1:2, identity)
+[value for value in Iterators.Reverse(X)]
+```
 ## Constructors:
-* SamplePath(t,x), where t and x are of the same size (otherwise an error is thrown) and t is the grid of time points, and the entries of x are the corresponding values, so the samplepath has value x[k] at time t[k]. t needs to be increasing; otherwise, an ArgumentError exception is thrown.
+* SamplePath(t,x), where t and x are of the same size (otherwise a DimensionMismatch exception is thrown) and t is the grid of time points, and the entries of x are the corresponding values, so the samplepath has value x[k] at time t[k]. t needs to be increasing; otherwise, an ArgumentError exception is thrown.
 * SamplePath(t, f), where t is again a time interval, but f is a function, evaluates to SamplePath(t, f.(t)), as above. So the value of the sample path at time t[k] is f(t[k]). f needs to be a function that takes Float64 and returns Float64. 
 
 ## Methods: 
