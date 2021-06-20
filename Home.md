@@ -19,7 +19,24 @@ struct SamplePath{S, T} <: AbstractSamplePath where {
   samplevalues::T
 end
 ``` 
-timeinterval needs to be increasing. Use a range object for timeinterval whenever possible! In Julia 1.X, SamplePath is an [iterator](https://docs.julialang.org/en/v1/manual/interfaces/#man-interface-iteration), which iterates through the sample values. Examples:
+timeinterval needs to be increasing. Use a range object for timeinterval whenever possible! 
+
+## Constructors:
+* SamplePath(t,x), where t and x are of the same size (otherwise a DimensionMismatch exception is thrown) and t is the grid of time points, and the entries of x are the corresponding values, so the samplepath has value x[k] at time t[k]. t needs to be increasing; otherwise, an ArgumentError exception is thrown.
+* SamplePath(t, f), where t is again a time interval, but f is a function, evaluates to SamplePath(t, f.(t)), as above. So the value of the sample path at time t[k] is f(t[k]). f needs to be a function that takes Float64 and returns Float64. 
+
+## Methods: 
+
+* length(X::SamplePath), returns the length of X.timeinterval, which is equal to length(X.samplevalues).
+* step(X::SamplePath{S}) where S<:Range{Float64}, returns step(X.timeinterval), only if timeinterval is a Range object, otherwise a method error is thrown.
+
+## Non-exported functions:
+
+This function is used 'under the hood': 
+
+## SamplePath is an iterator in Julia 1.0 and higher
+ 
+In Julia 1.X, SamplePath is an [iterator](https://docs.julialang.org/en/v1/manual/interfaces/#man-interface-iteration), which iterates through the sample values. Examples:
 ```julia
 X = SamplePath(0.0:0.1:2, sinpi)
 for value in X
@@ -45,18 +62,6 @@ Reverse iteration is possible with Iterators.Reverse:
 X = SamplePath(0.0:0.1:2, identity)
 [value for value in Iterators.Reverse(X)]
 ```
-## Constructors:
-* SamplePath(t,x), where t and x are of the same size (otherwise a DimensionMismatch exception is thrown) and t is the grid of time points, and the entries of x are the corresponding values, so the samplepath has value x[k] at time t[k]. t needs to be increasing; otherwise, an ArgumentError exception is thrown.
-* SamplePath(t, f), where t is again a time interval, but f is a function, evaluates to SamplePath(t, f.(t)), as above. So the value of the sample path at time t[k] is f(t[k]). f needs to be a function that takes Float64 and returns Float64. 
-
-## Methods: 
-
-* length(X::SamplePath), returns the length of X.timeinterval, which is equal to length(X.samplevalues).
-* step(X::SamplePath{S}) where S<:Range{Float64}, returns step(X.timeinterval), only if timeinterval is a Range object, otherwise a method error is thrown.
-
-## Non-exported functios:
-
-This function is used 'under the hood': 
 
 ### isincreasing(x)
 
