@@ -22,14 +22,14 @@ end
 timeinterval needs to be increasing. Use a range object for timeinterval whenever possible! In Julia 1.X, SamplePath is an [iterator](https://docs.julialang.org/en/v1/manual/interfaces/#man-interface-iteration), which iterates through the sample values. Examples:
 ```julia
 X = SamplePath(0.0:0.1:2, sinpi)
-sum(X)
-```
-or
-```julia
-X = SamplePath(0.0:0.1:2, sinpi)
 for value in X
     println(value)
 end
+```
+Summing over all sample values can simply be done with sum:
+```julia
+X = SamplePath(1.0:100.0, identity)
+sum(X)
 ```
 minimum, maximum, extrema, begin and end also work:
 ```julia
