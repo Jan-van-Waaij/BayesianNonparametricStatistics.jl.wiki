@@ -378,6 +378,29 @@ sumoffunctions(vectoroffunctions::S,
 Returns the function x-> sum(vectorofscalars[k]*vectoroffunctions[k\](x) for k in 1:length(vectoroffunctions)).
 Throws an error when the length of vectoroffunctions and vectorofscalars is not equal. 
 
+## Non-exported functions:
+
+### calculateboundssupport(higestlevel::Int)
+
+Returns a tuple of two Float64 vectors of length 2^(higestlevel+1)
+where the i-th element of the first vector is the left bound of the 
+support of the i-th Faber-Schauder basis function and the i-th 
+element of the second vector is the right bound of the support of 
+i-th Faber-Schauder basis function.
+
+
+### createFaberSchauderBasisUpToLevelHigestLevel(higestlevel::Int)
+
+Creates Faber-Schauder basis up to level higestlevel. Returns a 
+Vector{Function} type of length 2^(higestlevel+1). The first element 
+of the vector is faberschauderone, and the 2^j+k element is 
+faberschauder(j,k), with 0≤j≤higestlevel and 1≤k≤2^j. 
+
+### createvectorofstandarddeviationsfromstandarddeviationsperlevel(standarddeviationsperlevel::AbstractArray{Float64})
+
+Calculated a vector of standard deviations for all basis functions, up to level length(standarddeviationsperlevel), where basis function i gets standard deviation 
+standarddeviationsperlevel[ℓ+1] if ℓ is the level of i (we start at level 0).
+
 # Calculate the posterior of a diffusion with a Gaussian process prior.
 
 ## Steps: 
