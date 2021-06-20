@@ -1,12 +1,12 @@
 BayesianNonparametricStatistics.jl unofficial Julia package wiki!
 
-The BayesianNonparametricStatistics package provides functions to model SDE's and to sample from them. Methods are provided to sample from the posterior, or to calculate the posterior mean.
+The BayesianNonparametricStatistics package provides functions to model SDE's and to sample from them. Methods are provided to sample from the posterior or to calculate the posterior mean.
 
-BayesianNonparametricStatistics works with Julia 0.6 and Julia 0.7. The right version of the software is automatically installed. The version for Julia 0.6 requires no other package, the version for Julia 0.7 and higher requires StatsBase, LinearAlgebra and SparseArrays to be installed. 
+BayesianNonparametricStatistics works with Julia 0.6 and Julia 0.7. The right version of the software is automatically installed. The version for Julia 0.6 requires no other package. The version for Julia 0.7 and higher requires Distributions, StatsBase, LinearAlgebra and SparseArrays to be installed. 
 
 # AbstractSamplePath
 
-An abstract type. Has supertype Any and, so far, only SamplePath as subtype. The user might define its own AbstractSamplePath subtypes.
+An abstract type. Has supertype Any and, so far, only SamplePath as a subtype. The user might define its own AbstractSamplePath subtypes.
 
 # Sample paths. 
 
@@ -22,12 +22,12 @@ end
 timeinterval needs to be increasing. Use a range object for timeinterval whenever possible!
 
 ## Constructors:
-* SamplePath(t,x), where t and x are of the same size (otherwise an error is thrown) and t is the grid of time points and x are the corresponding values, so the samplepath has value x[k] at time t[k]. t needs to be increasing, otherwise, an error is thrown.
+* SamplePath(t,x), where t and x are of the same size (otherwise an error is thrown) and t is the grid of time points, and the entries of x are the corresponding values, so the samplepath has value x[k] at time t[k]. t needs to be increasing; otherwise, an ArgumentError exception is thrown.
 * SamplePath(t, f), where t is again a time interval, but f is a function, evaluates to SamplePath(t, f.(t)), as above. So the value of the sample path at time t[k] is f(t[k]). f needs to be a function that takes Float64 and returns Float64. 
 
 ## Methods: 
 
-* length(X::SamplePath), returns the length of X.timeinterval==X.samplevalues.
+* length(X::SamplePath), returns the length of X.timeinterval, which is equal to length(X.samplevalues).
 * step(X::SamplePath{S}) where S<:Range{Float64}, returns step(X.timeinterval), only if timeinterval is a Range object, otherwise a method error is thrown.
 
 ## Non-exported functios:
@@ -67,12 +67,12 @@ plot(X.timeinterval, X.samplevalues)
 
 # Statistical models: AbstractModel and SDEModel.
 
-The model for the data can be specified as a concrete subtype of AbstractModel; an abstract type that is available to the user.
+The model for the data can be specified as a concrete subtype of AbstractModel, an abstract type that is available to the user.
  
 ```julia
 abstract type AbstractModel end
 ```
-AbstractModel has supertype Any and in the package, only SDEModel is defined as a subtype, which is basically implemented as follows:
+AbstractModel has supertype Any, and in the package, only SDEModel is defined as a subtype, which is basically implemented as follows:
 
 ```julia
 struct SDEModel{T} <: AbstractModel where T<:Union{Float64, <:Function}
@@ -83,11 +83,11 @@ struct SDEModel{T} <: AbstractModel where T<:Union{Float64, <:Function}
 end
 ```
 
-It is a model for all diffusions X=(X_t:t∈[0,endtime]) discretised with precision Δ, satisfying the SDE dX_t=b(X_t)dt+σ(X_t)dW_t, with beginvalue X_0=beginvalue, where σ is assumed to be known and might be a (mathematically speaking) a nonconstant function, which is implemented here as a subtype of Function (taking a Float64 and returning a Float64), or a constant, which is most efficiently implemented as a Float64 primitive type. σ is assumed to be time-independent and the laws of X, for the different b under consideration, are assumed to be equivalent. 
+It is a model for all diffusions X=(X_t:t∈[0,endtime]) discretised with precision Δ, satisfying the SDE dX_t=b(X_t)dt+σ(X_t)dW_t, with begin value X_0=beginvalue, where σ is assumed to be known diffusion, which might be a subtype of Function (taking a Float64 and returning a Float64), or a Float64. σ is assumed to be time-independent, and the laws of X, for the different b under consideration, are assumed to be equivalent. 
 
 # Sampling from a stochastic differential equation (SDE). 
 
-BayesianNonparametricStatistics.jl provides tools to sample from an SDE dX_t=b(X_t)+σ(X_t)dW_t, both b and σ are time-independent. First of all the model needs to be specified as in the previous section. 
+BayesianNonparametricStatistics.jl provides tools to sample from an SDE dX_t=b(X_t)+σ(X_t)dW_t, with both b and σ time-independent. First of all, the model needs to be specified as in the previous section. 
 
 The full SDE is defined by
 
@@ -98,7 +98,7 @@ struct SDE{S, T} <: AbstractSDE where {S<:Function, T<:SDEModel}
 end
 ```
 
-The base function Base.rand is extended to SDE objects and generates a SamplePath object with timeinterval 0.0:Δ:endtime, approximately satisfying the SDE (using the Euler–Maruyama method), with samplevalues[1]=beginvalue.
+The base function Base.rand is extended to SDE objects. It generates a SamplePath object with timeinterval 0.0:Δ:endtime, approximately satisfying the SDE (using the Euler–Maruyama method), with samplevalues[1]=beginvalue.
 
 ## Example 
 
@@ -138,6 +138,8 @@ Used in __rand(sde::SDE)__ to calculate the next sample value with the [Euler–
 
 # Gaussian vector
 
+The use of GaussianVector is deprecated. Use MvNormal and MvNormalCanon from the [Distributions](https://juliastats.org/Distributions.jl/latest/multivariate/#Distributions.MvNormal) package instead. 
+
 GaussianVector is essentially defined as 
 
 ```julia
@@ -157,7 +159,7 @@ and represents a d-variate normal vector (say d = length(mean)), which is define
 mean + Σ * x, 
 ```
 
-where the mean is the mean, Σ is a d×e matrix and x is an e-dimensional standard normal vector. Thus the covariance matrix of __mean + Σ * x__ is __var=Σ * Σ'__. Hence the distribution is non-degenerated if and only if var is invertible.
+where the mean is the mean, Σ is a d×e matrix, and x is an e-dimensional standard normal vector. Thus the covariance matrix of __mean + Σ * x__ is __var=Σ * Σ'__. Hence the distribution is non-degenerated if and only if var is invertible.
 
 ## Constructors
 
@@ -179,13 +181,13 @@ length(d::GaussianVector) = d.length
 
 # Gaussian processes
 
-In BayesianNonparametricStatistics.jl Gaussian processes are implemented as a random function expansion in a certain basis where the coefficients have a multivariate normal distribution (implemented as GaussianVector-type). There are two types to define Gaussian processes, GaussianProcess and FaberSchauderExpansionWithGaussianCoefficients, both subtypes of AbstractGaussianProcess, the easiest of them is GaussianProcess. 
+In BayesianNonparametricStatistics.jl Gaussian processes are implemented as a random function expansion in a certain basis where the coefficients have a multivariate normal distribution (defined as subtypes of [AbstractMvNormal](https://juliastats.org/Distributions.jl/latest/multivariate/#Distributions.MvNormal) from the Distributions package, or implemented as a GaussianVector-type). There are two types to define Gaussian processes, GaussianProcess and FaberSchauderExpansionWithGaussianCoefficients, both subtypes of AbstractGaussianProcess, the simplest of them is GaussianProcess. 
 
 GaussianProcess is essentially defined as 
 
 ```julia
 struct GaussianProcess{S, T} <: AbstractGaussianProcess where {
-    S<:AbstractVector{U} where U<:Function, T<:GaussianVector}
+    S<:AbstractVector{U} where U<:Function, T<:Union{AbstractMvNormal,GaussianVector}}
   basis::S
   distribution::T
 end
@@ -201,6 +203,15 @@ distribution = GaussianVector(diagm([k^(-1.0) for k in 1.0:10.0]))
 Π = GaussianProcess([fourier(k) for k in 1:10], distribution)
 f = rand(Π)
 ```
+
+or with Distributions:
+```julia
+using BayesianNonparametricStatistics, Distributions
+distribution = MvNormal([k^(-1.0) for k in 1.0:10.0])
+Π = GaussianProcess([fourier(k) for k in 1:10], distribution)
+f = rand(Π)
+```
+
 
 stores a Gaussian process as an expansion of ten Fourier basis functions, with independent Gaussian coefficients, with variances k^(-2.0) (and mean zero). 
 
@@ -229,12 +240,12 @@ plots five independent draws from the Gaussian process Π.
 
 Two bases are implemented: The Fourier basis and the Faber-Schauder basis. 
 
-For any Int64 k ≥ 1, 
+For any Int64 k ≥ 0, 
 
 ```julia
 fourier(k)
 ```
-returns a function which implements ϕ_k(x)=sqrt(2)sin((k+1)π*x), when k is odd, and ϕ_k(x)=sqrt(2)cos(k*x), when k is even. 
+returns a function which implements ϕ_k(x)=sqrt(2)sin((k+1)π*x), when k is odd, and ϕ_k(x)=sqrt(2)cos(k*x), when k is even (so ϕ_k≡1). 
 
 The Faber-Schauder basis is implemented with two methods: 
 
@@ -243,7 +254,7 @@ faberschauderone(x::Float64)
 ```
 
 implements the first Faber-Schauder basis function ψ_1, defined by ψ_1(x)=1-2x for 0≤x≤1/2 and
--1+2x for 0.5≤x≤1, and is 1-periodically extended to all x∈R. This basis function may be used to implement periodic functions which are nonzero at 0.0 and 1.0. 
+-1+2x for 0.5≤x≤1, and is 1-periodically extended to all x∈R. The user may use this basis function to implement periodic functions which are nonzero at 0.0 and 1.0. 
 
 For Int64 j, k, j≥0 and 1≤k≤2^j,
 
@@ -251,9 +262,9 @@ For Int64 j, k, j≥0 and 1≤k≤2^j,
 faberschauder(j,k)
 ```
 
-returns a function which implements the Faber-Schauder function ψ_{j,k} with index (j,k) defined defined on [0,1] as 2^(j+1)(x-(k-1)2^j) on
-(k-1)2^j≤x≤(2k-1)2^(j+1) and 1 - 2^(j+1)(x-(2k-1)2^(j+1)) on
-[(2k-1)2^(j+1), k2^j] and zero outside these intervals, and then one-periodically extended. We call j the level of Faber-Schauder basis function ψ_{j,k}. The level of ψ_1 is 0. Hence level zero has two basis functions, and level j, j≥1, has 2^(j+1) basis functions. 
+returns a function which implements the Faber-Schauder function ψ_{j,k} with index (j,k) defined defined on [0,1] as 2^(j+1)(x-(k-1)2^(-j)) on
+(k-1)2^(-j)≤x≤(2k-1)2^(-j-1) and 1 - 2^(j+1)(x-(2k-1)2^(-j-1)) on
+[(2k-1)2^(-j-1), k2^(-j)] and zero outside these intervals, and then one-periodically extended. We call j the level of Faber-Schauder basis function ψ_{j,k}. The level of ψ_1 is 0. Hence level zero has two basis functions, and level j, j≥1, has 2^(j+1) basis functions. 
 
 For instance 
 
@@ -267,7 +278,6 @@ for k in 1:2^j
     plot!(x,y, show=true)
 end
 ```
-
 plots all Faber-Schauder functions of level 3.
 
 ### Warning
@@ -276,18 +286,17 @@ Note the difference between faberschauderone and faberschauder. The first takes 
 
 ## FaberSchauderExpansionWithGaussianCoefficients
 
-Clearly a Gaussian process with Faber-Schauder basis functions could be implemented with GaussianProcess, however, for posterior computations, GaussianProcess won't make use of the sparsity structure of Faber-Schauder functions. Therefore we recommend using a FaberSchauderExpansionWithGaussianCoefficients object when using a Faber-Schauder basis. 
+Obviously, a Gaussian process with Faber-Schauder basis functions could be implemented with GaussianProcess. However, for posterior computations, GaussianProcess won't make use of the sparsity structure of Faber-Schauder functions. Therefore we recommend using a FaberSchauderExpansionWithGaussianCoefficients object when using a Faber-Schauder basis. 
 
 The FaberSchauderExpansionWithGaussianCoefficients is essentially defined as follows
-
 ```julia
 struct FaberSchauderExpansionWithGaussianCoefficients{T} <:
-         AbstractGaussianProcess where T<:GaussianVector
-  higestlevel::Int64
-  basis::Vector{Function}
-  leftboundssupport::Vector{Float64}
-  rightboundssupport::Vector{Float64}
-  distribution::T
+         AbstractGaussianProcess where T<:Union{AbstractMvNormal, GaussianVector}
+     higestlevel::Int64
+     basis::Vector{Function}
+     leftboundssupport::Vector{Float64}
+     rightboundssupport::Vector{Float64}
+     distribution::T
 end
 ```
 
@@ -297,13 +306,13 @@ However, the user is not allowed to set basis (which is the Faber-Schauder basis
 calculateboundssupport(higestlevel::Int)
 ```
 
-(not exported). The length of the distribution needs to be equal to the number of basis functions, which is equal to 2^(higestlevel+1) (otherwise an error is thrown). FaberSchauderExpansionWithGaussianCoefficients uses all basis functions defined by faberschauderone and faberschauder(j,k), of level j up to and including level higestlevel ≥ 0 (otherwise an error is thrown). The basis function basis[k] has support in the interval [leftboundssupport[k], rightboundssupport[k]].  
+(not exported). The length of the distribution needs to be equal to the number of basis functions, which is equal to 2^(higestlevel+1) (otherwise, an error is thrown). FaberSchauderExpansionWithGaussianCoefficients uses all basis functions defined by faberschauderone and faberschauder(j,k), of level j up to and including level higestlevel ≥ 0 (otherwise, an AssertionError exception is thrown). The basis function basis[k] has support in the interval [leftboundssupport[k], rightboundssupport[k]].  
 
 ### Constructors
 
 ```julia
 FaberSchauderExpansionWithGaussianCoefficients(higestlevel::Int64,
-             distribution::T) where {T<:GaussianVector}
+             distribution::T) where {T<:Union{AbstractMvNormal,GaussianVector}}
 ```
 The length of distribution (calculated with length(distribution)) needs to be equal to 2^(higestlevel+1). 
 
@@ -388,11 +397,11 @@ end
 The following code generates data _X_ from the SDE dX_t=sin(2πX_t)dt+dW_t, then calculates the posterior, which is stored again as a GaussianProcess object, and then five draws from the posterior as drawn.
 
 ```julia
-using BayesianNonparametricStatistics, Plots, LinearAlgebra, SparseArrays
+using BayesianNonparametricStatistics, Plots, Distributions
 model = SDEModel(1.0, 0.0, 10000.0, 0.1)
 sde = SDE(x->sinpi(2*x), model)
 X = rand(sde)
-distribution = GaussianVector(sparse(Diagonal([k^(-1.0) for k in 1.0:50.0])))
+distribution = MvNormal([k^(-1.0) for k in 1.0:50.0])
 Π = GaussianProcess([fourier(k) for k in 1:50], distribution)
 postΠ = calculateposterior(Π, X, model)
 x=0.0:0.01:1.0
