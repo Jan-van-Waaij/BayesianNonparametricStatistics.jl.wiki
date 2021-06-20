@@ -23,7 +23,7 @@ timeinterval needs to be increasing. Use a range object for timeinterval wheneve
 
 ## Constructors:
 * SamplePath(t,x), where t and x are of the same size (otherwise a DimensionMismatch exception is thrown) and t is the grid of time points, and the entries of x are the corresponding values, so the samplepath has value x[k] at time t[k]. t needs to be increasing; otherwise, an ArgumentError exception is thrown.
-* SamplePath(t, f), where t is again a time interval, but f is a function, evaluates to SamplePath(t, f.(t)), as above. So the value of the sample path at time t[k] is f(t[k]). f needs to be a function that takes Float64 and returns Float64. 
+* SamplePath(t, f), where t is again a time interval, but f is a function, evaluates to SamplePath(t, f.(t)), as above. So the value of the sample path at time t[k] is f(t[k]). f needs to be a function that takes a Float64 and returns a Float64. 
 
 ## Methods: 
 
@@ -55,7 +55,7 @@ for value in X
     println(value)
 end
 ```
-Summing over all sample values can simply be done with sum:
+Summing over all sample values can be done with sum:
 ```julia
 X = SamplePath(1.0:100.0, identity)
 sum(X)
@@ -69,7 +69,7 @@ println(extrema(X))
 println(X[begin])
 println(X[end])
 ```
-Reverse iteration is possible with Iterators.Reverse:
+Reverse iteration (from the last to the first value) is possible with Iterators.Reverse:
 ```julia
 X = SamplePath(0.0:0.1:2, identity)
 [value for value in Iterators.Reverse(X)]
@@ -188,7 +188,6 @@ and represents a d-variate normal vector (say d = length(mean)), which is define
 ```julia
 mean + Σ * x, 
 ```
-
 where the mean is the mean, Σ is a d×e matrix, and x is an e-dimensional standard normal vector. Thus the covariance matrix of __mean + Σ * x__ is __var=Σ * Σ'__. Hence the distribution is non-degenerated if and only if var is invertible.
 
 ## Constructors
@@ -241,14 +240,11 @@ distribution = MvNormal([k^(-1.0) for k in 1.0:10.0])
 Π = GaussianProcess([fourier(k) for k in 1:10], distribution)
 f = rand(Π)
 ```
-
-
 stores a Gaussian process as an expansion of ten Fourier basis functions, with independent Gaussian coefficients, with variances k^(-2.0) (and mean zero). 
 
 ```julia
 f = rand(Π)
 ```
-
 samples a random function from Π. The type of f is a subtype of Function. In this example, _rand(Π)_ returns a function which is a basis expansion ([fourier(k) for k in 1:10] in this example) where the vector of coefficients is a random draw from the 10-variate normal distribution of the coefficients (in this example). 
 
 Thus 
@@ -263,7 +259,6 @@ for k in 1:5
   plot!(x,y,show=true)
 end 
 ```
-
 plots five independent draws from the Gaussian process Π. 
 
 ## Bases
@@ -316,7 +311,7 @@ Note the difference between faberschauderone and faberschauder. The first takes 
 
 ## FaberSchauderExpansionWithGaussianCoefficients
 
-Obviously, a Gaussian process with Faber-Schauder basis functions could be implemented with GaussianProcess. However, for posterior computations, GaussianProcess won't make use of the sparsity structure of Faber-Schauder functions. Therefore we recommend using a FaberSchauderExpansionWithGaussianCoefficients object when using a Faber-Schauder basis. 
+Obviously, the user could implement a Gaussian process with Faber-Schauder basis functions with GaussianProcess. However, for posterior computations, GaussianProcess won't make use of the sparsity structure of Faber-Schauder functions. Therefore we recommend using a FaberSchauderExpansionWithGaussianCoefficients object when using a Faber-Schauder basis. 
 
 The FaberSchauderExpansionWithGaussianCoefficients is essentially defined as follows
 ```julia
