@@ -34,15 +34,14 @@ timeinterval needs to be increasing. Use a range object for timeinterval wheneve
 
 This function is used 'under the hood': 
 
-### isincreasing(x)
-
+```julia
+isincreasing(x)
+```
 Methods: 
-
 ```julia
 isincreasing(x::S) where S<:AbstractArray{T} where T <: Number
 isincreasing(x::S) where S<:Range{T} where T <: Number
 ```
-
 tests wheter x is a strictly increasing function, so x[k+1]>x[k] for every k ∈ 1:length(x)-1. 
 
 
@@ -152,18 +151,16 @@ abstract type AbstractSDE end
 ## Non-exported function:
 
 This function is used 'under the hood': 
-
-### calculatenextsamplevalue(prevXval, b, model, BMincrement)
-
+```julia
+calculatenextsamplevalue(prevXval, b, model, BMincrement)
+```
 Methods:
-
 ```julia
 calculatenextsamplevalue(prevXval::Float64, b::Function,
     model::SDEModel{Float64}, BMincrement::Float64)
 calculatenextsamplevalue(prevXval::Float64, b::Function,
     model::T, BMincrement::Float64) where T<:SDEModel{S} where S<:Function
 ```
-
 Used in __rand(sde::SDE)__ to calculate the next sample value with the [Euler–Maruyama method](https://en.wikipedia.org/wiki/Euler–Maruyama_method).
 
 # Gaussian vector
@@ -357,47 +354,46 @@ abstract type AbstractGaussianProcess end
 
 ## Methods:
 
-### length(Π::AbstractGaussianProcess)
-
+```julia
+length(Π::AbstractGaussianProcess)
+```
 Extends Base.length to AbstractGaussianProcess objects. Returns the length(Π.basis), which is equal to length(Π.distribution). 
 
-### mean(Π::AbstractGaussianProcess)
 ```julia
 mean(Π::AbstractGaussianProcess)
 ```
 Extends Distributions.mean to AbstractGaussianProcess objects. Returns the mean of the Gaussian process, represented as a subtype of Function. 
-
-### sumoffunctions(vectoroffunctions, vectorofscalars)
 
 ```julia
 sumoffunctions(vectoroffunctions::S,
   vectorofscalars::T) where {S<:AbstractArray{U} where U<:Function,
   T<:AbstractArray{Float64}}
 ```
-
 Returns the function x-> sum(vectorofscalars[k]*vectoroffunctions[k\](x) for k in 1:length(vectoroffunctions)).
 Throws an error when the length of vectoroffunctions and vectorofscalars is not equal. 
 
 ## Non-exported functions:
 
-### calculateboundssupport(higestlevel::Int)
-
+```julia
+calculateboundssupport(higestlevel::Int)
+```
 Returns a tuple of two Float64 vectors of length 2^(higestlevel+1)
 where the i-th element of the first vector is the left bound of the 
 support of the i-th Faber-Schauder basis function and the i-th 
 element of the second vector is the right bound of the support of 
 i-th Faber-Schauder basis function.
 
-
-### createFaberSchauderBasisUpToLevelHigestLevel(higestlevel::Int)
-
+```julia
+createFaberSchauderBasisUpToLevelHigestLevel(higestlevel::Int)
+```
 Creates Faber-Schauder basis up to level higestlevel. Returns a 
 Vector{Function} type of length 2^(higestlevel+1). The first element 
 of the vector is faberschauderone, and the 2^j+k element is 
 faberschauder(j,k), with 0≤j≤higestlevel and 1≤k≤2^j. 
 
-### createvectorofstandarddeviationsfromstandarddeviationsperlevel(standarddeviationsperlevel::AbstractArray{Float64})
-
+```julia
+createvectorofstandarddeviationsfromstandarddeviationsperlevel(standarddeviationsperlevel::AbstractArray{Float64})
+```
 Calculated a vector of standard deviations for all basis functions, up to level length(standarddeviationsperlevel), where basis function i gets standard deviation 
 standarddeviationsperlevel[ℓ+1] if ℓ is the level of i (we start at level 0).
 
@@ -470,3 +466,58 @@ calculateposterior(X::SamplePath, Π::GaussianProcess, model::SDEModel)
 calculateposterior(X::SamplePath, 
   Π::FaberSchauderExpansionWithGaussianCoefficients, model::SDEModel)
 ```
+
+## Internal, non-exported functions
+
+```julia
+calculatedependentfaberschauderfunctions(higestlevel::Int64)
+```
+
+Calculates which Faber-Schauder functions (ψ_i,ψ_j) have essential overlapping
+support, i<j. All other combinations (ψ_i, ψ_j), i<j, have essential
+nonoverlapping support and hence int_0^T ψ_i(X_t)ψ_j(X_t)dt=0, which we use in
+calculategirsanovmatrix.
+
+Returns a triple (lengthvectors, rowindices, columnindices) where
+```julia
+lengthvectors == length(rowindices) == length(columnindices),
+```
+and for i in 1:lengthvectors (ψ_rowindices[i],ψ_columnindices[i]) have
+essentially overlapping support. For all i, rowindices[i] < columnindices[i].
+
+```julia
+calculategirsanovmatrixelement
+```
+Calculates girsanovmatrix element defined by int_0^T ψ_a(X_t)ψ_b(X_t)/(σ^2(X_t)) dt.
+
+```julia
+calculateΔt(timeinterval::AbstractRange{Float64}) = step(timeinterval)
+calculateΔt(timeinterval::AbstractArray{Float64}) = timeinterval[2:end] -
+        timeinterval[1:end-1]
+```
+Calculated Δt, returns a Float64, when timeinterval is a range object, and
+otherwise the increments of the timeinterval vector.
+
+```julia
+calculategirsanovmatrix
+```
+Calculates the Girsanov matrix. In case of a
+FaberSchauderExpansionWithGaussianCoefficients-object it will make use of the
+sparsity structure of the Faber-Schauder basis.
+
+```julia
+calculategirsanovvectorelement
+```
+Calculates the kth Girsanov vector element int_0^T ψ_k(X_t)/(σ^2(X_t)) dX_t,
+where ψ_k is the kth basis function and T is the end time.
+
+```julia
+calculategirsanovvector
+```
+Calculates the Girsanov vector.
+
+```julia
+calculateσXt(σ::Float64, v::AbstractArray{Float64}) = σ
+calculateσXt(σ::Function, v::AbstractArray{Float64}) = σ.(v)
+```
+Evaluates the sample path in σ.
