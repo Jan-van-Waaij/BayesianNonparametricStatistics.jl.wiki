@@ -289,7 +289,7 @@ faberschauder(j,k)
 
 returns a function which implements the Faber-Schauder function ψ_{j,k} with index (j,k) defined defined on [0,1] as 2^(j+1)(x-(k-1)2^(-j)) on
 (k-1)2^(-j)≤x≤(2k-1)2^(-j-1) and 1 - 2^(j+1)(x-(2k-1)2^(-j-1)) on
-[(2k-1)2^(-j-1), k2^(-j)] and zero outside these intervals, and then one-periodically extended. We call j the level of Faber-Schauder basis function ψ_{j,k}. The level of ψ_1 is 0. Hence level zero has two basis functions, and level j, j≥1, has 2^(j+1) basis functions. 
+[(2k-1)2^(-j-1), k2^(-j)] and zero outside these intervals, and then one-periodically extended. We call j the level of Faber-Schauder basis function ψ_{j,k}. The level of ψ_1 is 0. Hence level zero has two basis functions, and level j, j≥1, has 2^j basis functions. 
 
 For instance 
 
