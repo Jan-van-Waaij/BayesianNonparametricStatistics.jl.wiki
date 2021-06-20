@@ -34,6 +34,18 @@ timeinterval needs to be increasing. Use a range object for timeinterval wheneve
 
 This function is used 'under the hood': 
 
+### isincreasing(x)
+
+Methods: 
+
+```julia
+isincreasing(x::S) where S<:AbstractArray{T} where T <: Number
+isincreasing(x::S) where S<:Range{T} where T <: Number
+```
+
+tests wheter x is a strictly increasing function, so x[k+1]>x[k] for every k ∈ 1:length(x)-1. 
+
+
 ## SamplePath is an iterator in Julia 1.0 and higher
  
 In Julia 1.X, SamplePath is an [iterator](https://docs.julialang.org/en/v1/manual/interfaces/#man-interface-iteration), which iterates through the sample values. Examples:
@@ -62,17 +74,6 @@ Reverse iteration is possible with Iterators.Reverse:
 X = SamplePath(0.0:0.1:2, identity)
 [value for value in Iterators.Reverse(X)]
 ```
-
-### isincreasing(x)
-
-Methods: 
-
-```julia
-isincreasing(x::S) where S<:AbstractArray{T} where T <: Number
-isincreasing(x::S) where S<:Range{T} where T <: Number
-```
-
-tests wheter x is a strictly increasing function, so x[k+1]>x[k] for every k ∈ 1:length(x)-1. 
 
 ## Plotting of SamplePath objects.
 
