@@ -434,6 +434,7 @@ for k in 1:5
     f = rand(postΠ)
     plot!(x, f.(x),show=true)
 end
+
 ```
 
 ## Example with Fourier functions
@@ -454,6 +455,7 @@ for k in 1:10
     f = rand(postΠ)
     plot!(x, f.(x),show=true)
 end
+
 ```
 
 ## Methods
