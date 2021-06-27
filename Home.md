@@ -2,7 +2,7 @@
 
 The BayesianNonparametricStatistics package has three goals: 
 
- 1. Sampling from an SDE, using the Euler-Maruyama scheme. 
+ 1. Sampling from an SDE, with the use of the Euler-Maruyama discretisation scheme. 
  2. Implementing Gaussian processes, which are used as nonparametric priors. 
  3. Given a sample path of an SDE and a Gaussian process prior, calculate the posterior distribution. 
 
@@ -10,7 +10,7 @@ BayesianNonparametricStatistics works with any version of Julia 1.X. It also wor
 
 ## AbstractSamplePath
 
-An abstract type. Has supertype Any and, so far, only SamplePath as a subtype. The user might define his or her own AbstractSamplePath subtypes.
+An abstract type. Has supertype Any and has SamplePath as a subtype. The user might define his or her own AbstractSamplePath subtypes.
 
 ## Sample paths. 
 
@@ -44,6 +44,12 @@ isstrictlyincreasing(x)
 tests wheter x is a strictly increasing function, so x[k+1]>x[k] for every k ∈ 1:length(x)-1. 
 
 In Julia 0.6 this function is called `isincreasing`. 
+
+Methods:
+```julia
+isstrictlyincreasing(x)
+isstrictlyincreasing(x::AbstractRange) = step(x) > 0
+```
 
 ### SamplePath is an iterator in Julia 1.0 and higher
  
@@ -116,10 +122,7 @@ It is a model for all diffusions X=(X_t:t∈[0,endtime]) discretised with precis
 
 ## Sampling from a stochastic differential equation (SDE). 
 
-BayesianNonparametricStatistics.jl provides tools to sample from an SDE dX_t=b(X_t)+σ(X_t)dW_t, with both b and σ time-independent. First of all, the model needs to be specified as in the previous section. 
-
-The full SDE is defined by
-
+BayesianNonparametricStatistics.jl provides tools to sample from an SDE dX_t=b(X_t)+σ(X_t)dW_t, with both b and σ time-independent. First of all, the model needs to be specified as in the previous section, which basically determines the family of likelihoods, next we specify the drift function together with the model in the SDE type, which is implemented in BayesianNonparametricStatistics.jl as follows
 ```julia
 struct SDE{S, T} <: AbstractSDE where {S<:Function, T<:SDEModel}
   b::S
@@ -152,9 +155,14 @@ abstract type AbstractSDE end
 
 This function is used 'under the hood': 
 ```julia
-calculatenextsamplevalue(prevXval, b, model, BMincrement)
+calculatenextsamplevalue
 ```
 Used in __rand(sde::SDE)__ to calculate the next sample value with the [Euler–Maruyama method](https://en.wikipedia.org/wiki/Euler–Maruyama_method).
+Methods:
+```julia
+calculatenextsamplevalue(prevXval, b, model::SDEModel{<:Number}, BMincrement)
+calculatenextsamplevalue(prevXval, b, model, BMincrement)
+```
 
 ## Gaussian vector
 
@@ -197,6 +205,7 @@ cov(d::GaussianVector) = var(d::GaussianVector) = d.var
 invcov(d::GaussianVector) # Inverse covariance, if cov(d) is positive definite, 
 # invcov is also positive definite.  
 length(d::GaussianVector) = d.length
+scaleGV(d::T, scale::Float64) where {T<:GaussianVector} = GaussianVector(scale * d.mean, scale * d.Σ)
 ```
 
 
@@ -346,14 +355,27 @@ abstract type AbstractGaussianProcess end
 ### Methods:
 
 ```julia
-length(Π::AbstractGaussianProcess)
+rand(Π::AbstractGaussianProcess)
 ```
-Extends Base.length to AbstractGaussianProcess objects. Returns the length(Π.basis), which is equal to length(Π.distribution). 
-
+Extends `Base.rand` to `AbstractGaussianProcess` subtypes. Returns a function, which takes a `Float64`  and returns a `Float64`. 
 ```julia
 mean(Π::AbstractGaussianProcess)
 ```
 Extends Distributions.mean to AbstractGaussianProcess objects. Returns the mean of the Gaussian process, represented as a subtype of Function. 
+```julia
+length(Π::AbstractGaussianProcess)
+```
+Extends Base.length to AbstractGaussianProcess objects. Returns the length(Π.basis), which is equal to length(Π.distribution). 
+Methods:
+```julia
+length(Π::AbstractGaussianProcess)=length(Π.basis)
+length(Π::FaberSchauderExpansionWithGaussianCoefficients) = 2^(Π.higestlevel+1)
+```
+
+
+
+
+### Non-exported functions:
 
 ```julia
 sumoffunctions(vectoroffunctions::AbstractArray{<:Function},
@@ -361,9 +383,6 @@ sumoffunctions(vectoroffunctions::AbstractArray{<:Function},
 ```
 Returns the function `x-> sum(vectorofscalars[k]*vectoroffunctions[k\](x) for k in 1:length(vectoroffunctions))`.
 Throws an error when the lengths of vectoroffunctions and vectorofscalars are not equal. 
-
-### Non-exported functions:
-
 ```julia
 calculateboundssupport(higestlevel::Int)
 ```
@@ -385,7 +404,7 @@ faberschauder(j,k), with 0≤j≤higestlevel and 1≤k≤2^j.
 createvectorofstandarddeviationsfromstandarddeviationsperlevel(standarddeviationsperlevel::AbstractArray{Float64})
 ```
 Calculates a vector of standard deviations for all basis functions, up to level length(standarddeviationsperlevel)-1 (because we start at level 0), where basis function i gets standard deviation 
-standarddeviationsperlevel[ℓ+1] if ℓ is the level of i (we start at level 0).
+standarddeviationsperlevel[ℓ+1] if ℓ is the level of i.
 
 ## Calculate the posterior of a diffusion with a Gaussian process prior.
 
@@ -496,18 +515,33 @@ calculategirsanovmatrix
 ```
 Calculates the Girsanov matrix. In case of a
 FaberSchauderExpansionWithGaussianCoefficients-object it will make use of the
-sparsity structure of the Faber-Schauder basis.
+sparsity structure of the Faber-Schauder basis (via `samplevalueindices`).
+Methods:
+```julia
+calculategirsanovmatrix(sizesquarematrix, timeinterval, ψXt, σXt)
+calculategirsanovmatrix(Π, samplevalueindices, timeinterval, ψXt, σXt)
+```
 
 ```julia
 calculategirsanovvectorelement
 ```
 Calculates the kth Girsanov vector element int_0^T ψ_k(X_t)/(σ^2(X_t)) dX_t,
 where ψ_k is the kth basis function and T is the end time.
+Methods:
+```julia
+calculategirsanovvectorelement(ΔXt, ψXt, σXt)
+calculategirsanovvectorelement(samplevalueindices, ΔXt, ψXt, σXt)
+```
 
 ```julia
 calculategirsanovvector
 ```
 Calculates the Girsanov vector.
+Methods:
+```julia
+calculategirsanovvector(lengthvector, samplevalues, ψXt, σXt)
+calculategirsanovvector(lengthvector, samplevalueindices, samplevalues, ψXt, σXt)
+```
 
 ```julia
 calculateσXt(σ::Float64, v::AbstractArray{Float64}) = σ
