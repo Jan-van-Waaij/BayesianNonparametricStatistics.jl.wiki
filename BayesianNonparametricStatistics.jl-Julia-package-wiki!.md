@@ -1,6 +1,3 @@
-
-# BayesianNonparametricStatistics.jl Julia package wiki!
-
 The BayesianNonparametricStatistics package has three goals: 
 
  1. Sampling from an SDE, with the use of the Euler-Maruyama discretisation scheme. 
@@ -75,6 +72,8 @@ println(extrema(X))
 println(X[begin])
 println(X[end])
 ```
+but also statistics functions like `mean` and `median` can be applied to _X_.
+
 Reverse iteration (from the last to the first value) is possible with Iterators.Reverse:
 ```julia
 X = SamplePath(0.0:0.1:2, identity)
